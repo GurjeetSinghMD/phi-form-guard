@@ -6,7 +6,7 @@ A small JavaScript guard for public inquiry forms. It stops a standard form subm
 
 ## Try it
 
-[Download the ZIP](https://github.com/admin-dendria/phi-form-guard/archive/refs/heads/main.zip), unzip it and open `demo.html` in a current browser. The demo works offline.
+[Download the ZIP](https://github.com/GurjeetSinghMD/phi-form-guard/archive/refs/heads/main.zip), unzip it and open `demo.html` in a current browser. The demo works offline.
 
 | Choose an example | What to expect |
 |---|---|
@@ -86,7 +86,7 @@ The guard itself does not store form entries or transmit them anywhere. Your for
 
 ## License and support
 
-By [Gurjeet Singh](https://github.com/admin-dendria).
+By [Gurjeet Singh](https://github.com/GurjeetSinghMD).
 
 Released under the [MIT License](./LICENSE). The software is provided “as is,” without warranty of any kind. It provides no medical or legal advice and does not guarantee privacy, security or HIPAA compliance.
 
