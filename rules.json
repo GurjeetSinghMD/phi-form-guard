@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "maxCharacters": 32768,
+  "maxEntries": 256,
+  "standalone": [
+    {
+      "id": "ssn",
+      "label": "Social Security number",
+      "field": "^(?:(?:your|my|patient['’]?s?|client|user|primary|secondary|contact|applicant)\\s+){0,2}\\b(?:ssn|social\\s*security(?:\\s*number)?)\\b(?:\\s+(?:number|id|no|year|month|day|required))?[\\s*:#.]*$",
+      "pattern": "(?<![a-z0-9])\\d{3}[\\s.-]?\\d{2}[\\s.-]?\\d{4}(?![a-z0-9])"
+    },
+    {
+      "id": "dob",
+      "label": "Date of birth",
+      "field": "^(?:(?:your|my|patient['’]?s?|client|user|primary|secondary|contact|applicant)\\s+){0,2}\\b(?:d\\.?\\s?o\\.?\\s?b|date\\s*of\\s*birth|birth\\s*date|birthday|bday)\\b(?:\\s+(?:number|id|no|year|month|day|required))?[\\s*:#.]*$",
+      "pattern": "(?:\\b(?:d\\.?\\s?o\\.?\\s?b|date\\s*of\\s*birth|birth\\s*date|birthday|bday)\\b|\\bbirth\\s*day|\\bborn(?:\\s+on)?\\b)(?:\\s+(?:is|was))?[\\s:#=.,-]{0,12}(?:\\d{1,4}[./ -]\\d{1,2}[./ -]\\d{1,4}|\\d{6,8}|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z.]{0,7}\\s+\\d{1,2}(?:st|nd|rd|th)?[,\\s]+\\d{2,4}|\\d{1,2}[\\s-]+[a-z]{3,9}[\\s,-]+\\d{2,4})\\b"
+    },
+    {
+      "id": "mrn",
+      "label": "Medical record number",
+      "field": "^(?:(?:your|my|patient['’]?s?|client|user|primary|secondary|contact|applicant)\\s+){0,2}(?:m\\.?\\s?r\\.?\\s?n|medical\\s*record|patient\\s*id|chart\\s*(?:number|no|id|#))(?:\\s*(?:number|no|id|#))?(?:\\s+(?:number|id|no|year|month|day|required))?[\\s*:#.]*$",
+      "pattern": "\\b(?:m\\.?\\s?r\\.?\\s?n|medical\\s*record|patient\\s*id|chart\\s*(?:number|no|id|#))(?:\\s*(?:number|no|id|#))?(?:\\b|(?<=#)|(?=\\d))(?:\\s+(?:is|was))?[\\s:#=.,-]{0,12}(?:[a-z]{1,8}\\s+(?=\\d))?(?=[a-z0-9-]{0,40}\\d)[a-z0-9][a-z0-9-]{2,39}\\b"
+    },
+    {
+      "id": "insurance",
+      "label": "Insurance ID",
+      "field": "^(?:(?:your|my|patient['’]?s?|client|user|primary|secondary|contact|applicant)\\s+){0,2}(?:(?:insurance|insurer|health\\s*plan)(?:\\s*(?:member|policy|group|subscriber))?|member|policy|subscriber|beneficiary|group|medicare|medicaid)\\s*(?:id|number|no|#)(?:\\s+(?:number|id|no|year|month|day|required))?[\\s*:#.]*$",
+      "pattern": "\\b(?:(?:insurance|insurer|health\\s*plan)(?:\\s*(?:member|policy|group|subscriber))?|member|policy|subscriber|beneficiary|group|medicare|medicaid)\\s*(?:id|number|no|#)(?:\\b|(?<=#)|(?=\\d))(?:\\s+(?:is|was))?[\\s:#=.,-]{0,12}(?:[a-z]{1,8}\\s+(?=\\d))?(?=[a-z0-9-]{0,40}\\d)[a-z0-9][a-z0-9-]{2,39}\\b|\\b(?:insurance|medicare|medicaid)\\b(?:\\s+(?:is|was))?[\\s:#=.,-]{0,12}(?=[a-z0-9-]{0,40}\\d)[a-z0-9][a-z0-9-]{2,39}\\b"
+    }
+  ],
+  "combined": {
+    "id": "contactClinical",
+    "label": "Contact details with clinical terms",
+    "email": "[a-z0-9.!#$%&'*+/=?^_{}~-]{1,64}@[a-z0-9-]{1,63}(?:\\.[a-z0-9-]{1,63}){0,6}\\.[a-z]{2,24}\\b",
+    "phone": "(?<!\\d)(?:\\+?1[\\s.-]?)?(?:\\(\\d{3}\\)|\\d{3})[\\s.-]?\\d{3}[\\s.-]?\\d{4}(?!\\d)",
+    "clinical": "\\b(?:symptoms?|diagnos(?:is|es|ed|tic)|patients?|treatments?|treating|medications?|meds?|prescriptions?|rx|refills?|dosage|doses?|surgery|allerg(?:y|ies)|pain|fever|rash|headaches?|migraine[s]?|seizures?|epilepsy|pregnan(?:t|cy)|asthma|cancer|depression|diabet(?:es|ic)|insulin|blood\\s+(?:pressure|sugar|test)|lab\\s+(?:result|test)s?|test\\s+results?|mri|biopsy|medical\\s+(?:history|record|condition)s?|health\\s+(?:condition|history)|therapy|hospitalized|doctor|appointment[s]?)\\b",
+    "field": "^(?:(?:your|my|patient|current|describe|primary|medical)\\s+){0,2}(?:symptoms?|diagnos(?:is|es)|medications?|prescriptions?|allerg(?:y|ies)|conditions?|medical\\s+history|health\\s+history|treatments?|illness|dosage|meds)[\\s*:#.]*$"
+  }
+}

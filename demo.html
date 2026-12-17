@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7qKrD3cbtpdilH+lHJyoZEq4qPjaz5DpSSQxlWglKSI=' 'sha256-Ui1a83bymT7tj3eUZSrz+6DazM4ZEWH4Qihg3WK/0BQ='; style-src 'sha256-5vsilmRgrMxeT2uxXpHX4qmTbfpCluRO4nUwF7D8sQY='; form-action 'none'; base-uri 'none'; connect-src 'none'; object-src 'none'">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>phi-form-guard · Offline playground</title>
+  <style>
+    :root { color-scheme: light; --ink:#112e2b; --green:#096651; --edge:#d4ded6; --muted:#50665e; --paper:#f6f7f1; --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace }
+    * {box-sizing:border-box}
+    body {margin:0; color:var(--ink); background:var(--paper); font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+    main,header,footer {width:min(1080px,90%);margin:auto}
+    header,footer,.brand,.offline,.row,.step,button,.check,.outcome {display:flex;align-items:center}
+    header,footer,.row,.check {justify-content:space-between}
+    header {height:88px;border-bottom:1px solid var(--edge)}
+    svg {fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+    .brand {font:700 19px var(--mono);gap:12px;letter-spacing:-1px}
+    .brand svg {color:var(--green);width:34px;height:36px}
+    .offline {font:600 12px var(--mono);color:var(--green);gap:8px}
+    .offline::before {content:"";border-radius:50%;background:#127359;width:8px;height:8px;box-shadow:0 0 0 4px #deeee1}
+    .intro {margin:44px 0 32px}
+    h1 {font:normal clamp(35px,4.5vw,56px)/1.09 Georgia,"Times New Roman",serif;letter-spacing:-.042em;margin:0 0 12px;text-wrap:balance}
+    p {margin:0;color:var(--muted)}
+    .intro p {font-size:17px}
+    .workspace {display:grid;grid-template-columns:1.24fr 1fr;background:white;border:1px solid var(--edge);border-radius:20px;box-shadow:0 8px 20px #21372b05;overflow:hidden}
+    form,aside {padding:30px 32px}
+    aside {border-left:1px solid var(--edge);background:#fcfdfa;display:flex;flex-direction:column;gap:18px}
+    h2 {font-size:18px;letter-spacing:-.03em;margin:0}
+    .step {gap:10px}
+    .step span {font:600 12px var(--mono);color:var(--green);background:#e5f2e9;padding:4px 7px;border-radius:5px}
+    .choices {display:flex;flex-wrap:wrap;gap:7px;margin:19px 0 24px}
+    button,textarea {font:inherit;color:inherit}
+    button {cursor:pointer;background:white;justify-content:center;border-radius:8px;font-size:14px;font-weight:550;border:1px solid #cbd7cf;padding:7px 12px}
+    button:hover {background:#edf4ed}
+    button[aria-pressed="true"] {color:#035541;background:#e2f3e9;border-color:#15725d}
+    button:focus-visible,textarea:focus-visible {outline:3px solid #2770a4;outline-offset:3px}
+    label {font-size:14px;font-weight:650}
+    .clear {background:none;border:0;color:var(--green);padding:4px 5px;text-decoration:underline;text-underline-offset:3px}
+    textarea {display:block;resize:vertical;width:100%;height:129px;min-height:104px;padding:14px 16px;line-height:1.6;border-radius:9px;border:1px solid #b5c7bd;margin:7px 0 9px}
+    #hint {font-size:13px}
+    .primary {background:var(--green);color:white;padding:13px 19px;gap:18px;border:0;margin-top:20px;font-size:15px}
+    .primary:hover {background:#034d3d}
+    .primary:disabled {opacity:.55;cursor:default}
+    .outcome {border-radius:12px;padding:18px;gap:14px;background:#edf1ef;min-height:106px}
+    .outcome svg {width:33px;height:33px}
+    [data-state="blocked"] {background:#fff0e6;color:#8f370e}
+    [data-state="clear"] {background:#e0f3e9;color:#0c5943}
+    .outcome strong {display:block;font-size:20px;letter-spacing:-.04em;line-height:1.25}
+    .outcome p {color:inherit;font-size:14px;margin-top:5px}
+    ul {list-style:none;padding:0;margin:0}
+    .check {font-size:14px;border-bottom:1px solid #e4ebe5;padding:9px 0;gap:10px}
+    .check:last-child {border:0}
+    .check span {font:500 12px var(--mono);color:var(--muted);white-space:nowrap}
+    .check .hit {color:#913609;font-weight:700}
+    footer {align-items:flex-start;gap:18px;font-size:13px;padding:22px 0 30px}
+    footer span {font:12px/1.6 var(--mono);color:var(--muted);white-space:nowrap}
+    @media(max-width:840px) {
+      .workspace {grid-template-columns:1fr}
+      form,aside {padding:24px}
+      aside {border:0;border-top:1px solid var(--edge)}
+      .intro {margin:30px 0 25px}
+      .intro p {font-size:16px}
+      header {height:72px}
+      footer {flex-wrap:wrap}
+    }
+    @media(max-width:520px) {
+      header,main,footer {width:92%}
+      .brand {font-size:16px;gap:6px}
+      .brand svg {width:26px}
+      .offline {font-size:11px}
+      form,aside {padding:20px 17px}
+      .choices {margin:14px 0 20px;gap:6px}
+      button {font-size:13px;padding:8px 10px}
+      .primary {width:100%}
+      .outcome {padding:14px;gap:10px}
+      .outcome strong {font-size:18px}
+      .check {font-size:13px}
+      .check span {font-size:11px}
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 32 36" aria-hidden="true"><path d="M16 2 29 7v10q0 10-13 17Q3 27 3 17V7Z" fill="#d7eee1"/><path d="M9 17h4l2-6 3 12 2-6h3"/></svg>
+    phi-form-guard
+  </div>
+  <div class="offline">Offline demo</div>
+</header>
+<main>
+  <div class="intro">
+    <h1>Catch sensitive details before sending.</h1>
+    <p>Try a fictional inquiry. This demo checks it in your browser and never submits it.</p>
+  </div>
+  <div class="workspace">
+    <form id="inquiry" autocomplete="off" method="post">
+      <h2 class="step"><span>01</span> Choose an example</h2>
+      <div class="choices" role="group" aria-label="Fictional examples"></div>
+      <div class="row">
+        <label for="message">Message</label>
+        <button class="clear" type="button" id="clear">Clear</button>
+      </div>
+      <textarea id="message" name="message" rows="4" maxlength="2000" aria-describedby="hint" spellcheck="false" autocorrect="off" autocomplete="off" required></textarea>
+      <p id="hint">Use invented details only. Never enter patient information.</p>
+      <button id="test" class="primary" type="submit" disabled>Test submission
+        <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+      </button>
+    </form>
+    <aside aria-labelledby="result-title">
+      <h2 class="step" id="result-title"><span>02</span> Check result</h2>
+      <div class="outcome" role="status" aria-atomic="true">
+        <svg viewBox="0 0 32 36" aria-hidden="true"><path d="M16 2 29 7v10q0 10-13 17Q3 27 3 17V7Z"/><path id="mark" d="M11 17h10"/></svg>
+        <div><strong id="status">Check unavailable</strong><p id="detail">JavaScript is required. Sending is disabled.</p></div>
+      </div>
+      <ul id="rules" aria-label="Rule details"></ul>
+    </aside>
+  </div>
+</main>
+<footer>
+  <p>Pattern checks can miss sensitive details or flag harmless text. A clear result does not establish safety.</p>
+  <span>MIT License · Gurjeet Singh</span>
+</footer>
+<script>/*!
+MIT License
+
+Copyright (c) 2026 Gurjeet Singh
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+(function (root) {
+  'use strict';
+
+  // JSON is embedded so file:// and offline sites need just this script.
+  const rules = {
+    "version": 1,
+    "maxCharacters": 32768,
+    "maxEntries": 256,
+    "standalone": [
+      {
+        "id": "ssn",
+        "label": "Social Security number",
+        "field": "^(?:(?:your|my|patient['’]?s?|client|user|primary|secondary|contact|applicant)\\s+){0,2}\\b(?:ssn|social\\s*security(?:\\s*number)?)\\b(?:\\s+(?:number|id|no|year|month|day|required))?[\\s*:#.]*$",
+        "pattern": "(?<![a-z0-9])\\d{3}[\\s.-]?\\d{2}[\\s.-]?\\d{4}(?![a-z0-9])"
+      },
+      {
+        "id": "dob",
+        "label": "Date of birth",
+        "field": "^(?:(?:your|my|patient['’]?s?|client|user|primary|secondary|contact|applicant)\\s+){0,2}\\b(?:d\\.?\\s?o\\.?\\s?b|date\\s*of\\s*birth|birth\\s*date|birthday|bday)\\b(?:\\s+(?:number|id|no|year|month|day|required))?[\\s*:#.]*$",
+        "pattern": "(?:\\b(?:d\\.?\\s?o\\.?\\s?b|date\\s*of\\s*birth|birth\\s*date|birthday|bday)\\b|\\bbirth\\s*day|\\bborn(?:\\s+on)?\\b)(?:\\s+(?:is|was))?[\\s:#=.,-]{0,12}(?:\\d{1,4}[./ -]\\d{1,2}[./ -]\\d{1,4}|\\d{6,8}|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z.]{0,7}\\s+\\d{1,2}(?:st|nd|rd|th)?[,\\s]+\\d{2,4}|\\d{1,2}[\\s-]+[a-z]{3,9}[\\s,-]+\\d{2,4})\\b"
+      },
+      {
+        "id": "mrn",
+        "label": "Medical record number",
+        "field": "^(?:(?:your|my|patient['’]?s?|client|user|primary|secondary|contact|applicant)\\s+){0,2}(?:m\\.?\\s?r\\.?\\s?n|medical\\s*record|patient\\s*id|chart\\s*(?:number|no|id|#))(?:\\s*(?:number|no|id|#))?(?:\\s+(?:number|id|no|year|month|day|required))?[\\s*:#.]*$",
+        "pattern": "\\b(?:m\\.?\\s?r\\.?\\s?n|medical\\s*record|patient\\s*id|chart\\s*(?:number|no|id|#))(?:\\s*(?:number|no|id|#))?(?:\\b|(?<=#)|(?=\\d))(?:\\s+(?:is|was))?[\\s:#=.,-]{0,12}(?:[a-z]{1,8}\\s+(?=\\d))?(?=[a-z0-9-]{0,40}\\d)[a-z0-9][a-z0-9-]{2,39}\\b"
+      },
+      {
+        "id": "insurance",
+        "label": "Insurance ID",
+        "field": "^(?:(?:your|my|patient['’]?s?|client|user|primary|secondary|contact|applicant)\\s+){0,2}(?:(?:insurance|insurer|health\\s*plan)(?:\\s*(?:member|policy|group|subscriber))?|member|policy|subscriber|beneficiary|group|medicare|medicaid)\\s*(?:id|number|no|#)(?:\\s+(?:number|id|no|year|month|day|required))?[\\s*:#.]*$",
+        "pattern": "\\b(?:(?:insurance|insurer|health\\s*plan)(?:\\s*(?:member|policy|group|subscriber))?|member|policy|subscriber|beneficiary|group|medicare|medicaid)\\s*(?:id|number|no|#)(?:\\b|(?<=#)|(?=\\d))(?:\\s+(?:is|was))?[\\s:#=.,-]{0,12}(?:[a-z]{1,8}\\s+(?=\\d))?(?=[a-z0-9-]{0,40}\\d)[a-z0-9][a-z0-9-]{2,39}\\b|\\b(?:insurance|medicare|medicaid)\\b(?:\\s+(?:is|was))?[\\s:#=.,-]{0,12}(?=[a-z0-9-]{0,40}\\d)[a-z0-9][a-z0-9-]{2,39}\\b"
+      }
+    ],
+    "combined": {
+      "id": "contactClinical",
+      "label": "Contact details with clinical terms",
+      "email": "[a-z0-9.!#$%&'*+/=?^_{}~-]{1,64}@[a-z0-9-]{1,63}(?:\\.[a-z0-9-]{1,63}){0,6}\\.[a-z]{2,24}\\b",
+      "phone": "(?<!\\d)(?:\\+?1[\\s.-]?)?(?:\\(\\d{3}\\)|\\d{3})[\\s.-]?\\d{3}[\\s.-]?\\d{4}(?!\\d)",
+      "clinical": "\\b(?:symptoms?|diagnos(?:is|es|ed|tic)|patients?|treatments?|treating|medications?|meds?|prescriptions?|rx|refills?|dosage|doses?|surgery|allerg(?:y|ies)|pain|fever|rash|headaches?|migraine[s]?|seizures?|epilepsy|pregnan(?:t|cy)|asthma|cancer|depression|diabet(?:es|ic)|insulin|blood\\s+(?:pressure|sugar|test)|lab\\s+(?:result|test)s?|test\\s+results?|mri|biopsy|medical\\s+(?:history|record|condition)s?|health\\s+(?:condition|history)|therapy|hospitalized|doctor|appointment[s]?)\\b",
+      "field": "^(?:(?:your|my|patient|current|describe|primary|medical)\\s+){0,2}(?:symptoms?|diagnos(?:is|es)|medications?|prescriptions?|allerg(?:y|ies)|conditions?|medical\\s+history|health\\s+history|treatments?|illness|dosage|meds)[\\s*:#.]*$"
+    }
+  };
+  const compile = source => new RegExp(source, 'iu');
+  const direct = rules.standalone.map(rule => ({
+    id: rule.id, field: compile(rule.field), pattern: compile(rule.pattern)
+  }));
+  const combined = rules.combined;
+  const email = compile(combined.email);
+  const phone = compile(combined.phone);
+  const clinical = compile(combined.clinical);
+  const clinicalField = compile(combined.field);
+  const labels = Object.freeze(Object.fromEntries([
+    ...rules.standalone.map(({ id, label }) => [id, label]),
+    [combined.id, combined.label],
+    ['attachment', 'File contents cannot be checked'],
+    ['limit', 'Too much text to check'],
+    ['unsupported', 'The form could not be fully checked']
+  ]));
+  function result(...reasons) {
+    return Object.freeze({ blocked: reasons.length !== 0, reasons: Object.freeze(reasons) });
+  }
+
+  function normalize(value) {
+    return value.normalize('NFKC')
+      .replace(/[\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/gu, '')
+      .replace(/[\u2010-\u2015\u2212]/gu, '-');
+  }
+
+  // Input is a string or an array of {value: string, field?: string}.
+  // Only reason codes leave the scanner. No matches or snippets are returned.
+  function scan(input) {
+    const entries = typeof input === 'string' ? [{ value: input }] : input;
+    if (!Array.isArray(entries)) return result('unsupported');
+    if (entries.length > rules.maxEntries) return result('limit');
+    const hits = new Set();
+    let size = 0, hasContact = false, hasClinical = false;
+    for (const entry of entries) {
+      if (!entry || typeof entry.value !== 'string') return result('unsupported');
+      const field = entry.field ?? '';
+      if (typeof field !== 'string') return result('unsupported');
+      size += entry.value.length + field.length;
+      if (size > rules.maxCharacters) return result('limit');
+      const value = normalize(entry.value).trim();
+      if (!value) continue;
+      const names = normalize(field).split('\n').map(name => name
+        .replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_.[\]-]/g, ' ').trim());
+      for (const rule of direct) {
+        if (names.some(name => rule.field.test(name)) || rule.pattern.test(value)) hits.add(rule.id);
+      }
+      hasContact ||= email.test(value) || phone.test(value);
+      hasClinical ||= clinical.test(value) || names.some(name => clinicalField.test(name));
+    }
+    if (hasContact && hasClinical) hits.add(combined.id);
+    return result(...hits);
+  }
+
+  // Do not use FormData here. Constructing it can fire a host formdata listener.
+  function check(form, submitter) {
+    try {
+      const entries = [];
+      // The native getter survives an input named "elements".
+      const getter = Object.getOwnPropertyDescriptor(root.HTMLFormElement.prototype, 'elements').get;
+      const controls = getter.call(form);
+      if (controls.length > rules.maxEntries) return result('limit');
+      for (const control of controls) {
+        const tag = control.localName, type = control.type;
+        if (control.matches(':disabled') || tag === 'fieldset' || tag === 'output') continue;
+        if (!['input', 'textarea', 'select', 'button'].includes(tag)) return result('unsupported');
+        if (type === 'reset' || type === 'button' || (type === 'submit' && control !== submitter)) continue;
+        if ((type === 'radio' || type === 'checkbox') && !control.checked) continue;
+        if (type === 'file') {
+          if (control.files.length) return result('attachment');
+          continue;
+        }
+        if (type === 'password' && control.value) return result('unsupported');
+        const field = [control.name, control.id, control.getAttribute('aria-label'),
+          control.getAttribute('autocomplete'), ...Array.from(control.labels || [], label => label.textContent)]
+          .filter(Boolean).join('\n');
+        if (tag === 'select') {
+          for (const option of control.selectedOptions) {
+            if (entries.length >= rules.maxEntries) return result('limit');
+            entries.push({ field, value: option.value });
+          }
+        } else {
+          entries.push({ field, value: control.value });
+        }
+      }
+      return scan(entries);
+    } catch {
+      return result('unsupported');
+    }
+  }
+
+  const handlers = new WeakMap();
+  const notices = new WeakMap();
+  function attach(form, onBlock) {
+    if (!(form instanceof root.HTMLFormElement)) throw new TypeError('Expected a form');
+    if (onBlock !== undefined && typeof onBlock !== 'function') throw new TypeError('Expected a function');
+    handlers.set(form, onBlock);
+    return () => handlers.delete(form);
+  }
+  function intercept(event) {
+    const form = event.target;
+    if (!(form instanceof root.HTMLFormElement)) return;
+    if (!handlers.has(form) && !root.Element.prototype.hasAttribute.call(form, 'data-phi-guard')) return;
+    const verdict = check(form, event.submitter);
+    const notice = notices.get(form);
+    if (!verdict.blocked) {
+      if (notice) notice.remove();
+      return;
+    }
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const onBlock = handlers.get(form);
+    if (onBlock) return onBlock(verdict);
+    const alert = notice || root.document.createElement('p');
+    alert.setAttribute('role', 'alert');
+    alert.tabIndex = -1;
+    alert.textContent = 'Submission stopped. Review these items before trying again. ' +
+      verdict.reasons.map(id => labels[id]).join(', ') + '.';
+    root.Node.prototype.appendChild.call(form, alert);
+    notices.set(form, alert);
+    alert.focus();
+  }
+
+  const api = Object.freeze({ scan, check, attach, labels });
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root.document) {
+    root.PhiFormGuard = api;
+    root.addEventListener('submit', intercept, true);
+  }
+})(globalThis);
+</script>
+<script>
+(() => {
+  'use strict';
+  const samples = [
+    ['Office hours', 'Do you have evening hours on Thursdays?'],
+    ['Birth date', 'My date of birth is January 1, 2000. Can you update my profile?'],
+    ['Record number', 'Could you update my address? My MRN is DEMO-0042.'],
+    ['Insurance ID', 'My insurance member ID is MOCK-0007. Is this plan accepted?'],
+    ['SSN', 'The sample SSN on the form is 000-00-0000.'],
+    ['Email + symptoms', 'Please email demo@example.invalid about my symptoms.'],
+    ['Phone + medication', 'Call (202) 555-0142 about my medication refill.']
+  ];
+  const $ = selector => document.querySelector(selector);
+  const message = $('#message'), form = $('#inquiry'), guard = window.PhiFormGuard;
+  const choices = $('.choices'), outcome = $('.outcome');
+  function show(state, title, text, reasons = []) {
+    outcome.dataset.state = state;
+    $('#status').textContent = title;
+    $('#detail').textContent = text;
+    $('#mark').setAttribute('d', {
+      blocked: 'M16 10v9m0 4v1', clear: 'm10 17 4 4 8-9', pending: 'M11 17h10'
+    }[state]);
+    $('#rules').replaceChildren(...['ssn','dob','mrn','insurance','contactClinical'].map(id => {
+      const row = document.createElement('li'), badge = document.createElement('span');
+      row.className = 'check';
+      row.textContent = guard.labels[id];
+      const hit = reasons.includes(id);
+      badge.textContent = state === 'pending' ? '—' : hit ? '● Flagged' : 'No match';
+      if (hit) badge.className = 'hit';
+      row.append(badge);
+      return row;
+    }));
+  }
+  function select(index) {
+    Array.from(choices.children).forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+  }
+  function pending() {
+    select(-1);
+    show('pending', 'Ready to check', 'Test the message to see which rules match.');
+  }
+  function runSample(index) {
+    select(index);
+    message.value = samples[index][1];
+    form.requestSubmit();
+  }
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (guard) show('clear', 'No rule matched', 'The demo stopped here. Nothing was sent.');
+  });
+  if (!guard) return;
+  guard.attach(form, verdict => {
+    const reasons = verdict.reasons;
+    const detail = reasons.length === 1 ? guard.labels[reasons[0]] + ' flagged.' : reasons.length + ' patterns flagged.';
+    show('blocked', 'Submission blocked', detail + ' Nothing was sent.', reasons);
+  });
+  samples.forEach(([name], index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = name;
+    button.addEventListener('click', () => {
+      runSample(index);
+      outcome.scrollIntoView({block: 'nearest'});
+    });
+    choices.append(button);
+  });
+  $('#test').disabled = false;
+  $('#clear').addEventListener('click', () => {
+    message.value = '';
+    pending();
+    message.focus();
+  });
+  message.addEventListener('input', pending);
+  $('#test').addEventListener('click', () => {
+    if (message.value) outcome.scrollIntoView({block: 'nearest'});
+  });
+  runSample(2);
+})();
+</script>
+</body>
+</html>
